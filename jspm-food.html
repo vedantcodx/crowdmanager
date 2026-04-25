@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JSPM RSCOE | Campus Food Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0f1b3d;
+  --navy2: #1a2d5a;
+  --orange: #ff6b2b;
+  --orange2: #ff8c5a;
+  --gold: #f5c518;
+  --bg: #f4f2ee;
+  --bg2: #eae7e1;
+  --card: #ffffff;
+  --text: #1a1a2e;
+  --muted: #6b7280;
+  --green: #16a34a;
+  --red: #dc2626;
+  --radius: 18px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 24px rgba(15,27,61,0.10);
+  --shadow-lg: 0 12px 48px rgba(15,27,61,0.18);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden}
+h1,h2,h3,h4{font-family:'Syne',sans-serif}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh;flex-direction:column;animation:fadeIn 0.3s ease}
+.screen.active{display:flex}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+
+/* TOAST */
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(40px);background:var(--navy);color:#fff;padding:14px 28px;border-radius:40px;font-size:15px;font-weight:600;z-index:9999;opacity:0;transition:all 0.3s;pointer-events:none;white-space:nowrap;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* MODAL */
+.overlay{position:fixed;inset:0;background:rgba(0,0,0,0.55);z-index:500;display:none;align-items:flex-end;justify-content:center;backdrop-filter:blur(3px)}
+.overlay.open{display:flex}
+.modal{background:var(--card);border-radius:28px 28px 0 0;padding:32px 24px 40px;width:100%;max-width:480px;animation:slideUp 0.35s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes slideUp{from{transform:translateY(100%)}to{transform:translateY(0)}}
+
+/* ══════════ LANDING ══════════ */
+#screen-landing{background:var(--navy);position:relative;overflow:hidden;justify-content:center;align-items:center;padding:40px 24px}
+.landing-bg{position:absolute;inset:0;overflow:hidden}
+.landing-bg::before{content:'';position:absolute;top:-100px;right:-100px;width:400px;height:400px;background:radial-gradient(circle,rgba(255,107,43,0.25) 0%,transparent 70%)}
+.landing-bg::after{content:'';position:absolute;bottom:-80px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(245,197,24,0.12) 0%,transparent 70%)}
+.landing-badge{background:rgba(255,107,43,0.2);border:1px solid rgba(255,107,43,0.4);color:var(--orange2);padding:6px 16px;border-radius:20px;font-size:13px;font-weight:600;letter-spacing:0.05em;text-transform:uppercase;margin-bottom:16px}
+.landing-title{font-size:clamp(32px,8vw,52px);font-weight:800;color:#fff;text-align:center;line-height:1.1;margin-bottom:8px}
+.landing-title span{color:var(--orange)}
+.landing-sub{font-size:16px;color:rgba(255,255,255,0.6);text-align:center;margin-bottom:48px;max-width:320px}
+.role-cards{display:flex;flex-direction:column;gap:14px;width:100%;max-width:380px;position:relative;z-index:1}
+.role-card{background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.12);border-radius:var(--radius);padding:20px 24px;cursor:pointer;display:flex;align-items:center;gap:16px;transition:all 0.2s;backdrop-filter:blur(10px)}
+.role-card:hover,.role-card:active{background:rgba(255,107,43,0.15);border-color:rgba(255,107,43,0.4);transform:translateY(-2px)}
+.role-icon{width:52px;height:52px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.role-icon.student{background:linear-gradient(135deg,#ff6b2b,#ff8c5a)}
+.role-icon.shop{background:linear-gradient(135deg,#16a34a,#22c55e)}
+.role-icon.cafe{background:linear-gradient(135deg,#7c3aed,#a78bfa)}
+.role-info h3{color:#fff;font-size:18px;font-weight:700}
+.role-info p{color:rgba(255,255,255,0.5);font-size:13px;margin-top:2px}
+.role-arrow{margin-left:auto;color:rgba(255,255,255,0.3);font-size:20px}
+.landing-footer{color:rgba(255,255,255,0.25);font-size:12px;margin-top:32px;text-align:center;position:relative;z-index:1}
+
+/* ══════════ COMMON HEADER ══════════ */
+.top-bar{background:var(--navy);padding:16px 20px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:100;box-shadow:0 2px 20px rgba(0,0,0,0.2)}
+.back-btn{background:rgba(255,255,255,0.1);border:none;color:#fff;width:38px;height:38px;border-radius:10px;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background 0.2s;flex-shrink:0}
+.back-btn:hover{background:rgba(255,255,255,0.2)}
+.top-bar-info{flex:1}
+.top-bar-title{color:#fff;font-size:18px;font-weight:700}
+.top-bar-sub{color:rgba(255,255,255,0.5);font-size:12px;margin-top:1px}
+.top-bar-badge{background:var(--orange);color:#fff;padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700}
+
+/* ══════════ STUDENT LOGIN ══════════ */
+#screen-student-login{background:var(--bg)}
+.login-hero{background:var(--navy);padding:40px 24px 48px;position:relative;overflow:hidden}
+.login-hero::after{content:'🎓';position:absolute;right:-10px;bottom:-20px;font-size:120px;opacity:0.08}
+.login-hero h2{color:#fff;font-size:28px;font-weight:800}
+.login-hero p{color:rgba(255,255,255,0.6);font-size:15px;margin-top:6px}
+.login-form{padding:28px 20px;flex:1}
+.form-group{margin-bottom:20px}
+.form-group label{display:block;font-size:14px;font-weight:600;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em}
+.form-group input,.form-group select{width:100%;padding:16px;border:2px solid #e5e0d8;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:17px;background:#fff;color:var(--text);outline:none;transition:border-color 0.2s}
+.form-group input:focus,.form-group select:focus{border-color:var(--orange)}
+.btn-primary{width:100%;background:linear-gradient(135deg,var(--orange),var(--orange2));color:#fff;border:none;border-radius:var(--radius-sm);padding:18px;font-family:'Syne',sans-serif;font-size:18px;font-weight:700;cursor:pointer;transition:transform 0.15s,box-shadow 0.15s;box-shadow:0 4px 20px rgba(255,107,43,0.35)}
+.btn-primary:active{transform:scale(0.98)}
+.btn-secondary{width:100%;background:var(--bg2);color:var(--text);border:none;border-radius:var(--radius-sm);padding:18px;font-family:'Syne',sans-serif;font-size:18px;font-weight:700;cursor:pointer;margin-top:12px}
+
+/* ══════════ AREA SELECTION ══════════ */
+.area-hero{background:linear-gradient(135deg,var(--navy),var(--navy2));padding:28px 20px;text-align:center}
+.area-hero h2{color:#fff;font-size:26px;font-weight:800}
+.area-hero p{color:rgba(255,255,255,0.6);font-size:14px;margin-top:6px}
+.student-info-bar{background:rgba(255,255,255,0.08);padding:10px 20px;display:flex;align-items:center;gap:8px}
+.student-info-bar span{color:rgba(255,255,255,0.7);font-size:14px}
+.student-info-bar strong{color:#fff}
+.area-cards{padding:24px 20px;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.area-card{background:var(--card);border-radius:var(--radius);padding:28px 20px;cursor:pointer;text-align:center;box-shadow:var(--shadow);transition:all 0.2s;border:2px solid transparent;position:relative;overflow:hidden}
+.area-card::before{content:'';position:absolute;inset:0;opacity:0;transition:opacity 0.2s}
+.area-card.food-court::before{background:linear-gradient(135deg,rgba(255,107,43,0.08),rgba(255,140,90,0.05))}
+.area-card.cafeteria::before{background:linear-gradient(135deg,rgba(124,58,237,0.08),rgba(167,139,250,0.05))}
+.area-card:active{transform:scale(0.97)}
+.area-card:hover{border-color:var(--orange)}
+.area-card:hover::before{opacity:1}
+.area-emoji{font-size:48px;margin-bottom:12px}
+.area-card h3{font-size:18px;font-weight:800;color:var(--text)}
+.area-card p{font-size:13px;color:var(--muted);margin-top:6px}
+.area-tag{display:inline-block;background:var(--orange);color:#fff;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;margin-top:10px}
+.area-tag.cafe{background:#7c3aed}
+
+/* ══════════ SHOP LIST ══════════ */
+.shop-grid{padding:20px;display:flex;flex-direction:column;gap:14px;padding-bottom:80px}
+.shop-card{background:var(--card);border-radius:var(--radius);padding:20px;cursor:pointer;box-shadow:var(--shadow);display:flex;align-items:center;gap:16px;transition:all 0.2s;border:2px solid transparent}
+.shop-card:active{transform:scale(0.98);border-color:var(--orange)}
+.shop-emoji-box{width:60px;height:60px;border-radius:16px;display:flex;align-items:center;justify-content:center;font-size:30px;flex-shrink:0}
+.shop-info h3{font-size:18px;font-weight:700}
+.shop-info p{font-size:13px;color:var(--muted);margin-top:4px}
+.shop-arrow{margin-left:auto;font-size:22px;color:var(--muted)}
+.shop-badge{display:inline-block;padding:3px 10px;border-radius:10px;font-size:11px;font-weight:700;margin-top:6px}
+
+/* ══════════ MENU ══════════ */
+.menu-header{background:var(--navy);padding:20px;text-align:center}
+.menu-header h2{color:#fff;font-size:22px;font-weight:800}
+.menu-header p{color:rgba(255,255,255,0.5);font-size:13px;margin-top:4px}
+.menu-grid{padding:16px 20px;display:flex;flex-direction:column;gap:12px;padding-bottom:100px}
+.menu-item{background:var(--card);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);display:flex;align-items:center;gap:14px;transition:all 0.15s}
+.menu-item-emoji{font-size:36px;flex-shrink:0}
+.menu-item-info{flex:1}
+.menu-item-name{font-size:17px;font-weight:700}
+.menu-item-desc{font-size:13px;color:var(--muted);margin-top:2px}
+.menu-item-price{font-size:20px;font-weight:800;color:var(--orange);margin-top:4px}
+.btn-order{background:var(--navy);color:#fff;border:none;border-radius:10px;padding:10px 20px;font-family:'Syne',sans-serif;font-size:15px;font-weight:700;cursor:pointer;transition:background 0.2s;white-space:nowrap}
+.btn-order:hover{background:var(--orange)}
+
+/* ══════════ PAYMENT ══════════ */
+.payment-screen{padding:24px 20px;flex:1;padding-bottom:40px}
+.order-summary{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:24px}
+.order-summary h3{font-size:18px;font-weight:800;margin-bottom:16px;color:var(--navy)}
+.order-row{display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--bg2);font-size:15px}
+.order-row:last-child{border:none;font-weight:700;font-size:17px;color:var(--orange)}
+.qr-box{background:var(--card);border-radius:var(--radius);padding:28px 20px;box-shadow:var(--shadow);text-align:center;margin-bottom:20px}
+.qr-box h3{font-size:18px;font-weight:800;color:var(--navy);margin-bottom:6px}
+.qr-box p{font-size:13px;color:var(--muted);margin-bottom:20px}
+.qr-img{width:200px;height:200px;border:3px solid var(--bg2);border-radius:16px;margin:0 auto 16px;display:block;background:#fff}
+.upi-id{background:var(--bg2);border-radius:10px;padding:10px 16px;font-size:15px;font-weight:700;color:var(--navy);margin-bottom:8px;display:inline-block}
+.upi-note{font-size:12px;color:var(--muted)}
+.btn-paid{width:100%;background:linear-gradient(135deg,var(--green),#22c55e);color:#fff;border:none;border-radius:var(--radius-sm);padding:18px;font-family:'Syne',sans-serif;font-size:18px;font-weight:700;cursor:pointer;box-shadow:0 4px 20px rgba(22,163,74,0.3)}
+
+/* ══════════ ORDER CODE ══════════ */
+.code-screen{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:32px 24px;text-align:center;background:var(--bg)}
+.code-success-icon{font-size:80px;margin-bottom:20px;animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+@keyframes pop{from{transform:scale(0)}to{transform:scale(1)}}
+.code-screen h2{font-size:28px;font-weight:800;color:var(--navy);margin-bottom:8px}
+.code-screen p{color:var(--muted);font-size:15px;margin-bottom:32px;max-width:280px}
+.order-code-display{background:var(--navy);border-radius:var(--radius);padding:28px 40px;margin-bottom:12px;position:relative;overflow:hidden}
+.order-code-display::before{content:'';position:absolute;top:-30px;right:-30px;width:100px;height:100px;background:rgba(255,107,43,0.2);border-radius:50%}
+.code-label{color:rgba(255,255,255,0.5);font-size:12px;font-weight:600;letter-spacing:0.1em;text-transform:uppercase;margin-bottom:8px}
+.code-value{color:#fff;font-size:44px;font-weight:800;letter-spacing:0.15em;font-family:'Syne',sans-serif}
+.code-shop{color:rgba(255,255,255,0.6);font-size:13px;margin-top:8px}
+.code-note{background:#fff;border-radius:var(--radius-sm);padding:16px;font-size:14px;color:var(--muted);margin-top:16px;max-width:320px;line-height:1.5}
+.code-note strong{color:var(--orange)}
+.btn-done{background:var(--orange);color:#fff;border:none;border-radius:var(--radius-sm);padding:16px 40px;font-family:'Syne',sans-serif;font-size:17px;font-weight:700;cursor:pointer;margin-top:24px;box-shadow:0 4px 20px rgba(255,107,43,0.3)}
+
+/* ══════════ SHOPKEEPER ══════════ */
+.shop-login-hero{background:linear-gradient(135deg,#16a34a,#15803d);padding:40px 24px;position:relative;overflow:hidden}
+.shop-login-hero::after{content:'🛒';position:absolute;right:-10px;bottom:-20px;font-size:120px;opacity:0.1}
+.shop-login-hero h2{color:#fff;font-size:28px;font-weight:800}
+.shop-login-hero p{color:rgba(255,255,255,0.6);font-size:15px;margin-top:6px}
+
+.orders-list{padding:16px 20px;flex:1;overflow-y:auto;padding-bottom:80px}
+.orders-empty{text-align:center;padding:60px 20px;color:var(--muted)}
+.orders-empty .empty-icon{font-size:64px;margin-bottom:16px}
+.order-card{background:var(--card);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow);margin-bottom:14px;border-left:5px solid var(--orange);animation:slideIn 0.3s ease}
+@keyframes slideIn{from{transform:translateX(-20px);opacity:0}to{transform:translateX(0);opacity:1}}
+.order-card.new{border-left-color:var(--orange);animation:pulse-border 1s ease 3}
+@keyframes pulse-border{0%,100%{border-left-color:var(--orange)}50%{border-left-color:var(--gold)}}
+.order-card-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px}
+.order-item-name{font-size:18px;font-weight:800}
+.order-time{font-size:12px;color:var(--muted)}
+.order-student{font-size:14px;color:var(--muted);margin-top:4px}
+.order-price-badge{background:var(--orange);color:#fff;padding:4px 12px;border-radius:10px;font-size:14px;font-weight:700}
+.order-code-row{display:flex;align-items:center;gap:10px;margin-top:12px;background:var(--bg2);padding:10px 14px;border-radius:var(--radius-sm)}
+.order-code-label{font-size:13px;color:var(--muted)}
+.order-code-val{font-size:20px;font-weight:800;letter-spacing:0.1em;color:var(--navy);font-family:'Syne',sans-serif}
+.status-chip{padding:4px 12px;border-radius:20px;font-size:12px;font-weight:700;margin-left:auto}
+.status-chip.pending{background:#fef3c7;color:#92400e}
+.status-chip.verified{background:#d1fae5;color:#065f46}
+.status-chip.preparing{background:#dbeafe;color:#1e40af}
+
+/* VERIFY SECTION */
+.verify-section{background:var(--card);border-radius:var(--radius);padding:20px;margin:16px 20px;box-shadow:var(--shadow);border:2px solid var(--bg2)}
+.verify-section h3{font-size:16px;font-weight:800;margin-bottom:14px;color:var(--navy)}
+.verify-row{display:flex;gap:10px}
+.verify-input{flex:1;padding:14px 16px;border:2px solid var(--bg2);border-radius:var(--radius-sm);font-family:'Syne',sans-serif;font-size:20px;font-weight:700;letter-spacing:0.15em;text-transform:uppercase;outline:none;text-align:center;background:var(--bg2)}
+.verify-input:focus{border-color:var(--orange);background:#fff}
+.btn-verify{background:var(--navy);color:#fff;border:none;border-radius:var(--radius-sm);padding:14px 20px;font-family:'Syne',sans-serif;font-size:16px;font-weight:700;cursor:pointer;white-space:nowrap}
+
+/* SHOPKEEPER BOTTOM NAV */
+.shop-bottom-nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--bg2);display:flex;z-index:100;box-shadow:0 -4px 20px rgba(0,0,0,0.06)}
+.shop-nav-item{flex:1;padding:12px 8px;border:none;background:none;font-family:'DM Sans',sans-serif;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--muted);font-size:12px;font-weight:600}
+.shop-nav-item.active{color:var(--orange)}
+.shop-nav-icon{font-size:22px}
+
+/* CAFETERIA */
+.cafe-login-hero{background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:40px 24px;position:relative;overflow:hidden}
+.cafe-login-hero::after{content:'🍽️';position:absolute;right:-10px;bottom:-20px;font-size:120px;opacity:0.1}
+.cafe-login-hero h2{color:#fff;font-size:28px;font-weight:800}
+.cafe-login-hero p{color:rgba(255,255,255,0.6);font-size:15px;margin-top:6px}
+
+.cafe-menu-header{background:linear-gradient(135deg,#7c3aed,#6d28d9);padding:24px 20px;text-align:center}
+.cafe-menu-header h2{color:#fff;font-size:22px;font-weight:800}
+.cafe-menu-header p{color:rgba(255,255,255,0.6);font-size:13px;margin-top:4px}
+
+.cafe-order-card{border-left-color:#7c3aed}
+
+/* NOTIFICATION BADGE */
+.notif-badge{background:var(--red);color:#fff;border-radius:50%;width:20px;height:20px;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;margin-left:6px;vertical-align:middle}
+
+/* VERIFIED OVERLAY */
+.verified-pop{position:fixed;inset:0;background:rgba(22,163,74,0.95);z-index:999;display:none;flex-direction:column;align-items:center;justify-content:center;animation:fadeIn 0.3s}
+.verified-pop.show{display:flex}
+.verified-pop-icon{font-size:100px;animation:pop 0.5s cubic-bezier(0.34,1.56,0.64,1)}
+.verified-pop h2{color:#fff;font-size:36px;font-weight:800;margin-top:16px}
+.verified-pop p{color:rgba(255,255,255,0.8);font-size:18px;margin-top:8px}
+
+/* TABS */
+.tab-bar{display:flex;background:var(--bg2);margin:16px 20px;border-radius:var(--radius-sm);padding:4px;gap:4px}
+.tab-btn{flex:1;padding:10px;border:none;background:none;font-family:'DM Sans',sans-serif;font-size:14px;font-weight:600;cursor:pointer;border-radius:8px;color:var(--muted);transition:all 0.2s}
+.tab-btn.active{background:var(--card);color:var(--navy);box-shadow:0 2px 8px rgba(0,0,0,0.08)}
+
+/* MISC */
+.divider{height:1px;background:var(--bg2);margin:8px 0}
+.section-label{font-size:13px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:0.06em;padding:16px 20px 8px}
+.badge-new{background:var(--orange);color:#fff;padding:2px 8px;border-radius:8px;font-size:11px;font-weight:700;margin-left:8px;animation:blink 1s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0.5}}
+</style>
+</head>
+<body>
+
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════
+     VERIFIED POP
+═══════════════════════════════════ -->
+<div class="verified-pop" id="verifiedPop">
+  <div class="verified-pop-icon">✅</div>
+  <h2>Order Verified!</h2>
+  <p id="verifiedPopDetail">Student can collect food</p>
+</div>
+
+<!-- ═══════════════════════════════════
+     APPLY MODAL (ORDER ITEM)
+═══════════════════════════════════ -->
+<div class="overlay" id="itemModal">
+  <div class="modal">
+    <h3 style="font-size:22px;margin-bottom:6px" id="modalItemName">Item</h3>
+    <p style="color:var(--muted);font-size:14px;margin-bottom:20px" id="modalItemDesc">Description</p>
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+      <span style="font-size:28px;font-weight:800;color:var(--orange)" id="modalItemPrice">₹0</span>
+      <span style="background:var(--bg2);padding:6px 14px;border-radius:10px;font-size:14px;color:var(--muted)" id="modalItemShop">Shop</span>
+    </div>
+    <button class="btn-primary" onclick="proceedToPayment()">Proceed to Pay →</button>
+    <button class="btn-secondary" onclick="closeModal()">Cancel</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: LANDING
+═══════════════════════════════════ -->
+<div class="screen active" id="screen-landing">
+  <div class="landing-bg"></div>
+  <div style="text-align:center;position:relative;z-index:1;margin-bottom:32px">
+    <div style="font-size:56px;margin-bottom:12px">🎓</div>
+    <div class="landing-badge">JSPM RSCOE Pune</div>
+    <h1 class="landing-title">Campus<br><span>Food</span> Portal</h1>
+    <p class="landing-sub">Order ahead, skip the queue, eat on time</p>
+  </div>
+  <div class="role-cards">
+    <div class="role-card" onclick="showStudentLogin()">
+      <div class="role-icon student">👨‍🎓</div>
+      <div class="role-info"><h3>I'm a Student</h3><p>Order food from Food Court & Cafeteria</p></div>
+      <span class="role-arrow">›</span>
+    </div>
+    <div class="role-card" onclick="showShopLogin()">
+      <div class="role-icon shop">🏪</div>
+      <div class="role-info"><h3>Food Court Shop</h3><p>View & manage incoming orders</p></div>
+      <span class="role-arrow">›</span>
+    </div>
+    <div class="role-card" onclick="showCafeLogin()">
+      <div class="role-icon cafe">🍽️</div>
+      <div class="role-info"><h3>Cafeteria Chief</h3><p>Manage cafeteria food orders</p></div>
+      <span class="role-arrow">›</span>
+    </div>
+  </div>
+  <div class="landing-footer">JSPM Rajarshi Shahu College of Engineering • Pune<br>© 2025 Campus Food Portal</div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: STUDENT LOGIN
+═══════════════════════════════════ -->
+<div class="screen" id="screen-student-login">
+  <div class="login-hero">
+    <button class="back-btn" style="margin-bottom:16px" onclick="showScreen('screen-landing')">←</button>
+    <h2>Student Login</h2>
+    <p>Enter your details to order food</p>
+  </div>
+  <div class="login-form">
+    <div class="form-group"><label>Full Name</label><input type="text" id="studentName" placeholder="Rahul Sharma"></div>
+    <div class="form-group"><label>PRN / Roll Number</label><input type="text" id="studentPRN" placeholder="2021BTCS0123" style="letter-spacing:0.05em"></div>
+    <div class="form-group"><label>Department</label>
+      <select id="studentDept">
+        <option>Computer Engineering</option>
+        <option>Mechanical Engineering</option>
+        <option>Civil Engineering</option>
+        <option>Electronics & Telecom</option>
+        <option>Information Technology</option>
+        <option>Electrical Engineering</option>
+        <option>AI & Data Science</option>
+      </select>
+    </div>
+    <button class="btn-primary" onclick="studentLogin()">Enter Campus Portal →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: AREA SELECTION
+═══════════════════════════════════ -->
+<div class="screen" id="screen-area">
+  <div class="area-hero">
+    <div class="student-info-bar" style="background:rgba(255,255,255,0.08);border-radius:10px;margin-bottom:16px;padding:10px 16px;display:flex;gap:8px;align-items:center">
+      <span>👋</span><span style="color:rgba(255,255,255,0.7);font-size:14px">Welcome, <strong id="areaStudentName" style="color:#fff">Student</strong></span>
+      <span style="margin-left:auto;color:rgba(255,255,255,0.5);font-size:12px" id="areaPRN"></span>
+    </div>
+    <h2 style="color:#fff;font-size:26px;font-weight:800">Where do you want to eat?</h2>
+    <p style="color:rgba(255,255,255,0.5);font-size:14px;margin-top:6px">Choose your dining area</p>
+  </div>
+  <div class="area-cards">
+    <div class="area-card food-court" onclick="showFoodCourt()">
+      <div class="area-emoji">🏪</div>
+      <h3>Food Court</h3>
+      <p>5 shops · Snacks, Juice, Eggs, Paratha & more</p>
+      <span class="area-tag">5 Shops Open</span>
+    </div>
+    <div class="area-card cafeteria" onclick="showCafeteria()">
+      <div class="area-emoji">🍽️</div>
+      <h3>Cafeteria</h3>
+      <p>Biryani, Dosa, Paratha & more</p>
+      <span class="area-tag cafe">8 Items</span>
+    </div>
+  </div>
+  <div style="padding:0 20px">
+    <div style="background:var(--card);border-radius:var(--radius);padding:16px 20px;box-shadow:var(--shadow)">
+      <div style="font-size:13px;font-weight:700;color:var(--navy);margin-bottom:8px">📢 How it works</div>
+      <div style="font-size:13px;color:var(--muted);line-height:1.7">
+        1. Select your area & shop<br>
+        2. Choose your food item<br>
+        3. Pay via UPI QR code<br>
+        4. Get a <strong style="color:var(--orange)">4-digit code</strong><br>
+        5. Show code at counter to collect food
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: FOOD COURT SHOPS
+═══════════════════════════════════ -->
+<div class="screen" id="screen-food-court">
+  <div class="top-bar">
+    <button class="back-btn" onclick="showScreen('screen-area')">←</button>
+    <div class="top-bar-info"><div class="top-bar-title">🏪 Food Court</div><div class="top-bar-sub">Select a shop to view menu</div></div>
+  </div>
+  <div class="shop-grid">
+    <div class="shop-card" onclick="showMenu('friendly-egg')">
+      <div class="shop-emoji-box" style="background:linear-gradient(135deg,#fef3c7,#fde68a)">🥚</div>
+      <div class="shop-info">
+        <h3>Friendly Egg 🍳</h3>
+        <p>Egg Bhurji, Omelette, Egg Fried Rice & more</p>
+        <span class="shop-badge" style="background:#fef3c7;color:#92400e">6 Items · ₹30–₹80</span>
+      </div>
+      <span class="shop-arrow">›</span>
+    </div>
+    <div class="shop-card" onclick="showMenu('chaat')">
+      <div class="shop-emoji-box" style="background:linear-gradient(135deg,#fee2e2,#fca5a5)">🌶️</div>
+      <div class="shop-info">
+        <h3>Chaat Center</h3>
+        <p>Pani Puri, Bhel, Sev Puri, Dahi Puri & more</p>
+        <span class="shop-badge" style="background:#fee2e2;color:#991b1b">6 Items · ₹40–₹65</span>
+      </div>
+      <span class="shop-arrow">›</span>
+    </div>
+    <div class="shop-card" onclick="showMenu('juice')">
+      <div class="shop-emoji-box" style="background:linear-gradient(135deg,#dcfce7,#86efac)">🥤</div>
+      <div class="shop-info">
+        <h3>Juice Center</h3>
+        <p>Fresh Lime, Mango Shake, Lassi, Cold Coffee</p>
+        <span class="shop-badge" style="background:#dcfce7;color:#166534">6 Items · ₹30–₹60</span>
+      </div>
+      <span class="shop-arrow">›</span>
+    </div>
+    <div class="shop-card" onclick="showMenu('paratha')">
+      <div class="shop-emoji-box" style="background:linear-gradient(135deg,#fce7f3,#f9a8d4)">🫓</div>
+      <div class="shop-info">
+        <h3>Paratha Center</h3>
+        <p>Aloo, Paneer, Gobi, Mixed Veg Paratha</p>
+        <span class="shop-badge" style="background:#fce7f3;color:#9d174d">5 Items · ₹30–₹70</span>
+      </div>
+      <span class="shop-arrow">›</span>
+    </div>
+    <div class="shop-card" onclick="showMenu('nashta')">
+      <div class="shop-emoji-box" style="background:linear-gradient(135deg,#ede9fe,#c4b5fd)">☕</div>
+      <div class="shop-info">
+        <h3>Nashta Center</h3>
+        <p>Poha, Upma, Misal Pav, Samosa & more</p>
+        <span class="shop-badge" style="background:#ede9fe;color:#5b21b6">6 Items · ₹25–₹50</span>
+      </div>
+      <span class="shop-arrow">›</span>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: MENU
+═══════════════════════════════════ -->
+<div class="screen" id="screen-menu">
+  <div class="top-bar">
+    <button class="back-btn" onclick="backFromMenu()">←</button>
+    <div class="top-bar-info"><div class="top-bar-title" id="menuShopName">Shop Name</div><div class="top-bar-sub" id="menuShopSub">Food Court</div></div>
+  </div>
+  <div class="menu-grid" id="menuGrid"></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: CAFETERIA MENU (STUDENT)
+═══════════════════════════════════ -->
+<div class="screen" id="screen-cafeteria-menu">
+  <div class="top-bar" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)">
+    <button class="back-btn" onclick="showScreen('screen-area')">←</button>
+    <div class="top-bar-info"><div class="top-bar-title">🍽️ Cafeteria Menu</div><div class="top-bar-sub">JSPM RSCOE Central Cafeteria</div></div>
+  </div>
+  <div class="menu-grid" id="cafeteriaMenuGrid"></div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: PAYMENT
+═══════════════════════════════════ -->
+<div class="screen" id="screen-payment">
+  <div class="top-bar">
+    <button class="back-btn" onclick="cancelPayment()">←</button>
+    <div class="top-bar-info"><div class="top-bar-title">💳 Payment</div><div class="top-bar-sub">Scan & Pay via UPI</div></div>
+  </div>
+  <div class="payment-screen">
+    <div class="order-summary">
+      <h3>Order Summary</h3>
+      <div class="order-row"><span id="payItemName">Item</span><span id="payItemPrice">₹0</span></div>
+      <div class="order-row"><span>Platform Fee</span><span>₹0</span></div>
+      <div class="order-row"><span>Total</span><span id="payTotal">₹0</span></div>
+    </div>
+    <div class="qr-box">
+      <h3>Scan to Pay</h3>
+      <p>Use any UPI app — GPay, PhonePe, Paytm</p>
+      <img class="qr-img" id="payQRImg" src="" alt="UPI QR Code">
+      <div><span class="upi-id" id="payUPIId">jspmrscoe@upi</span></div>
+      <div class="upi-note">UPI ID · JSPM RSCOE College Food Portal</div>
+    </div>
+    <button class="btn-paid" onclick="confirmPayment()">✅ I Have Paid — Confirm Order</button>
+    <div style="text-align:center;color:var(--muted);font-size:13px;margin-top:12px">Only confirm after successful payment</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: ORDER CODE
+═══════════════════════════════════ -->
+<div class="screen" id="screen-order-code">
+  <div class="code-screen">
+    <div class="code-success-icon">🎉</div>
+    <h2>Order Placed!</h2>
+    <p>Show this code at the counter to collect your food</p>
+    <div class="order-code-display">
+      <div class="code-label">Your Order Code</div>
+      <div class="code-value" id="displayCode">----</div>
+      <div class="code-shop" id="displayShop">Shop Name</div>
+    </div>
+    <div class="code-note">
+      📢 Your food is being prepared. Go to <strong id="displayShopNote">the shop</strong> and say your code <strong id="displayCode2" style="font-family:'Syne',sans-serif;font-size:18px">----</strong> to the shopkeeper.
+    </div>
+    <button class="btn-done" onclick="orderDone()">🏠 Back to Home</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: SHOPKEEPER LOGIN
+═══════════════════════════════════ -->
+<div class="screen" id="screen-shop-login">
+  <div class="shop-login-hero">
+    <button class="back-btn" style="margin-bottom:16px;background:rgba(255,255,255,0.2)" onclick="showScreen('screen-landing')">←</button>
+    <h2>Shop Login</h2>
+    <p>Food Court — Shop Owner Portal</p>
+  </div>
+  <div class="login-form">
+    <div class="form-group"><label>Select Your Shop</label>
+      <select id="shopSelect">
+        <option value="friendly-egg">🥚 Friendly Egg</option>
+        <option value="chaat">🌶️ Chaat Center</option>
+        <option value="juice">🥤 Juice Center</option>
+        <option value="paratha">🫓 Paratha Center</option>
+        <option value="nashta">☕ Nashta Center</option>
+      </select>
+    </div>
+    <div class="form-group"><label>Shop Password</label><input type="password" id="shopPass" placeholder="Enter password"><div style="font-size:12px;color:var(--muted);margin-top:6px">Demo password: <strong>shop123</strong></div></div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#16a34a,#22c55e);box-shadow:0 4px 20px rgba(22,163,74,0.3)" onclick="shopLogin()">Login to Dashboard →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: SHOPKEEPER DASHBOARD
+═══════════════════════════════════ -->
+<div class="screen" id="screen-shop-dashboard">
+  <div class="top-bar" style="background:linear-gradient(135deg,#16a34a,#15803d)">
+    <div class="top-bar-info">
+      <div class="top-bar-title" id="shopDashName">Shop Dashboard</div>
+      <div class="top-bar-sub">Food Court · <span id="shopOrderCount">0</span> orders today</div>
+    </div>
+    <button onclick="shopLogout()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer">Logout</button>
+  </div>
+  <div class="verify-section">
+    <h3>🔍 Verify Student Code</h3>
+    <div class="verify-row">
+      <input type="text" class="verify-input" id="verifyInput" maxlength="4" placeholder="CODE" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn-verify" onclick="verifyCode('shop')">Verify</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchShopTab('pending',this)">🟡 Pending <span class="notif-badge" id="pendingCount">0</span></button>
+    <button class="tab-btn" onclick="switchShopTab('preparing',this)">🔵 Preparing</button>
+    <button class="tab-btn" onclick="switchShopTab('done',this)">✅ Done</button>
+  </div>
+  <div class="orders-list" id="shopOrdersList">
+    <div class="orders-empty"><div class="empty-icon">📭</div><p>No orders yet.<br>Waiting for students...</p></div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: CAFETERIA LOGIN
+═══════════════════════════════════ -->
+<div class="screen" id="screen-cafe-login">
+  <div class="cafe-login-hero">
+    <button class="back-btn" style="margin-bottom:16px;background:rgba(255,255,255,0.2)" onclick="showScreen('screen-landing')">←</button>
+    <h2>Cafeteria Login</h2>
+    <p>Central Cafeteria — Chef Portal</p>
+  </div>
+  <div class="login-form">
+    <div class="form-group"><label>Chief Name</label><input type="text" id="cafeName" placeholder="Chef Ramesh"></div>
+    <div class="form-group"><label>Password</label><input type="password" id="cafePass" placeholder="Enter password"><div style="font-size:12px;color:var(--muted);margin-top:6px">Demo password: <strong>cafe123</strong></div></div>
+    <button class="btn-primary" style="background:linear-gradient(135deg,#7c3aed,#6d28d9);box-shadow:0 4px 20px rgba(124,58,237,0.3)" onclick="cafeLogin()">Login to Kitchen →</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════
+     SCREEN: CAFETERIA DASHBOARD
+═══════════════════════════════════ -->
+<div class="screen" id="screen-cafe-dashboard">
+  <div class="top-bar" style="background:linear-gradient(135deg,#7c3aed,#6d28d9)">
+    <div class="top-bar-info">
+      <div class="top-bar-title">🍽️ Cafeteria Kitchen</div>
+      <div class="top-bar-sub">JSPM RSCOE · <span id="cafeOrderCount">0</span> orders today</div>
+    </div>
+    <button onclick="cafeLogout()" style="background:rgba(255,255,255,0.2);border:none;color:#fff;padding:8px 14px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:14px;cursor:pointer">Logout</button>
+  </div>
+  <div class="verify-section" style="border-color:#ede9fe">
+    <h3>🔍 Verify Student Code</h3>
+    <div class="verify-row">
+      <input type="text" class="verify-input" id="cafeVerifyInput" maxlength="4" placeholder="CODE" oninput="this.value=this.value.toUpperCase()">
+      <button class="btn-verify" style="background:#7c3aed" onclick="verifyCode('cafe')">Verify</button>
+    </div>
+  </div>
+  <div class="tab-bar">
+    <button class="tab-btn active" onclick="switchCafeTab('pending',this)">🟡 New Orders <span class="notif-badge" id="cafePendingCount">0</span></button>
+    <button class="tab-btn" onclick="switchCafeTab('preparing',this)">🔵 Cooking</button>
+    <button class="tab-btn" onclick="switchCafeTab('done',this)">✅ Served</button>
+  </div>
+  <div class="orders-list" id="cafeOrdersList">
+    <div class="orders-empty"><div class="empty-icon">🍳</div><p>No orders yet.<br>Kitchen is ready!</p></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+//  CONFIG — Replace with your real UPI ID
+// ═══════════════════════════════════════════════════
+const UPI_ID = 'jspmrscoe@upi'; // ← Replace with real UPI ID
+const UPI_NAME = 'JSPM+RSCOE+Food+Portal';
+// ═══════════════════════════════════════════════════
+
+// STATE
+let currentStudent = null;
+let currentOrder = null;
+let currentShop = null;
+let currentArea = null; // 'food-court' | 'cafeteria'
+let currentShopTab = 'pending';
+let currentCafeTab = 'pending';
+
+// MENUS
+const MENUS = {
+  'friendly-egg': {
+    name: '🥚 Friendly Egg',
+    sub: 'Food Court · Egg Specialties',
+    color: '#fef3c7',
+    items: [
+      {emoji:'🥚',name:'Egg Bhurji',desc:'Spicy scrambled eggs with onion & tomato',price:60},
+      {emoji:'🍳',name:'Omelette',desc:'Plain / Masala omelette',price:40},
+      {emoji:'🥪',name:'Egg Sandwich',desc:'Toasted bread with egg & veggies',price:50},
+      {emoji:'🍚',name:'Egg Fried Rice',desc:'Wok-tossed rice with egg & veggies',price:80},
+      {emoji:'🌯',name:'Egg Roll',desc:'Egg wrapped in paratha with chutney',price:60},
+      {emoji:'🥛',name:'Boiled Eggs (2)',desc:'Hard boiled with salt & pepper',price:30},
+    ]
+  },
+  'chaat': {
+    name: '🌶️ Chaat Center',
+    sub: 'Food Court · Indian Street Food',
+    color: '#fee2e2',
+    items: [
+      {emoji:'🫧',name:'Pani Puri',desc:'Crispy puris with tangy spiced water (6 pcs)',price:40},
+      {emoji:'🥗',name:'Bhel Puri',desc:'Puffed rice with veggies & chutneys',price:50},
+      {emoji:'🫙',name:'Sev Puri',desc:'Crispy flat puris with sev & chutney',price:45},
+      {emoji:'🍥',name:'Dahi Puri',desc:'Puris filled with yogurt & sweet chutney',price:55},
+      {emoji:'🥔',name:'Aloo Tikki Chaat',desc:'Potato patties with chole & toppings',price:60},
+      {emoji:'🫘',name:'Ragda Pattice',desc:'Potato patty with white peas curry',price:65},
+    ]
+  },
+  'juice': {
+    name: '🥤 Juice Center',
+    sub: 'Food Court · Fresh Beverages',
+    color: '#dcfce7',
+    items: [
+      {emoji:'🍋',name:'Fresh Lime Juice',desc:'Sweet / Salty / Masala',price:30},
+      {emoji:'🥭',name:'Mango Shake',desc:'Fresh mango blended with milk',price:60},
+      {emoji:'🎋',name:'Sugarcane Juice',desc:'Fresh pressed with ginger & lemon',price:30},
+      {emoji:'🍹',name:'Mixed Fruit Juice',desc:'Seasonal fruits blended fresh',price:50},
+      {emoji:'☕',name:'Cold Coffee',desc:'Chilled coffee with ice cream',price:60},
+      {emoji:'🥛',name:'Sweet Lassi',desc:'Thick creamy yogurt drink',price:40},
+    ]
+  },
+  'paratha': {
+    name: '🫓 Paratha Center',
+    sub: 'Food Court · Fresh Parathas',
+    color: '#fce7f3',
+    items: [
+      {emoji:'🥔',name:'Aloo Paratha',desc:'Potato stuffed paratha with butter & curd',price:50},
+      {emoji:'🧀',name:'Paneer Paratha',desc:'Cottage cheese paratha with pickle',price:70},
+      {emoji:'🥦',name:'Gobi Paratha',desc:'Cauliflower stuffed paratha',price:55},
+      {emoji:'🥗',name:'Mixed Veg Paratha',desc:'Assorted veggies stuffed paratha',price:60},
+      {emoji:'🫓',name:'Plain Paratha',desc:'Simple layered paratha with ghee',price:30},
+    ]
+  },
+  'nashta': {
+    name: '☕ Nashta Center',
+    sub: 'Food Court · Morning Snacks',
+    color: '#ede9fe',
+    items: [
+      {emoji:'🍽️',name:'Poha',desc:'Flattened rice with peanuts & curry leaves',price:30},
+      {emoji:'🥣',name:'Upma',desc:'Semolina with vegetables & spices',price:30},
+      {emoji:'🥘',name:'Misal Pav',desc:'Spicy sprout curry with pav bread',price:50},
+      {emoji:'🥪',name:'Veg Sandwich',desc:'Grilled with veggies, butter & chutney',price:45},
+      {emoji:'🍞',name:'Bread Butter',desc:'Fresh bread with butter & jam',price:25},
+      {emoji:'🥟',name:'Samosa (2 pcs)',desc:'Crispy potato stuffed samosas with chutney',price:30},
+    ]
+  }
+};
+
+const CAFETERIA_MENU = [
+  {emoji:'🍛',name:'Veg Biryani',desc:'Fragrant basmati rice with mixed vegetables & spices',price:100},
+  {emoji:'🍗',name:'Chicken Biryani',desc:'Dum cooked chicken biryani with raita',price:130},
+  {emoji:'🧀',name:'Paneer Biryani',desc:'Cottage cheese biryani with saffron',price:120},
+  {emoji:'🥞',name:'Masala Dosa',desc:'Crispy dosa with potato filling, sambar & chutney',price:60},
+  {emoji:'🍩',name:'Vada Sambar',desc:'Crispy medu vada with hot sambar & coconut chutney',price:50},
+  {emoji:'🫓',name:'Paneer Paratha',desc:'Paneer stuffed paratha with butter & curd',price:70},
+  {emoji:'🥔',name:'Aalu Paratha',desc:'Aalu stuffed paratha with pickle & butter',price:50},
+  {emoji:'🫙',name:'Sabudana Khichdi',desc:'Sago pearls with peanuts, potato & spices',price:60},
+];
+
+// ORDERS stored in localStorage
+function getOrders(){return JSON.parse(localStorage.getItem('jspm_orders')||'[]')}
+function saveOrders(orders){localStorage.setItem('jspm_orders',JSON.stringify(orders))}
+function addOrder(order){const orders=getOrders();orders.unshift(order);saveOrders(orders)}
+
+function generateCode(){
+  const chars='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:4},()=>chars[Math.floor(Math.random()*chars.length)]).join('');
+}
+function timeNow(){return new Date().toLocaleTimeString('en-IN',{hour:'2-digit',minute:'2-digit'})}
+
+// ═══════════════════════════════════
+//  NAVIGATION
+// ═══════════════════════════════════
+function showScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  window.scrollTo(0,0);
+}
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+function closeModal(){document.getElementById('itemModal').classList.remove('open')}
+
+// ═══════════════════════════════════
+//  STUDENT FLOW
+// ═══════════════════════════════════
+function showStudentLogin(){showScreen('screen-student-login')}
+function studentLogin(){
+  const name=document.getElementById('studentName').value.trim();
+  const prn=document.getElementById('studentPRN').value.trim();
+  if(!name||!prn){showToast('⚠️ Please fill your name and PRN');return}
+  currentStudent={name,prn,dept:document.getElementById('studentDept').value};
+  document.getElementById('areaStudentName').textContent=name;
+  document.getElementById('areaPRN').textContent=prn;
+  showScreen('screen-area');
+}
+
+function showFoodCourt(){currentArea='food-court';showScreen('screen-food-court')}
+function showCafeteria(){
+  currentArea='cafeteria';
+  renderCafeteriaMenu();
+  showScreen('screen-cafeteria-menu');
+}
+
+function backFromMenu(){
+  if(currentArea==='food-court') showScreen('screen-food-court');
+  else showScreen('screen-area');
+}
+
+// ═══════════════════════════════════
+//  MENU RENDERING
+// ═══════════════════════════════════
+function showMenu(shopId){
+  currentShop=shopId;
+  const menu=MENUS[shopId];
+  document.getElementById('menuShopName').textContent=menu.name;
+  document.getElementById('menuShopSub').textContent=menu.sub;
+  const grid=document.getElementById('menuGrid');
+  grid.innerHTML='';
+  menu.items.forEach((item,i)=>{
+    grid.innerHTML+=`
+    <div class="menu-item" style="animation-delay:${i*0.05}s">
+      <span class="menu-item-emoji">${item.emoji}</span>
+      <div class="menu-item-info">
+        <div class="menu-item-name">${item.name}</div>
+        <div class="menu-item-desc">${item.desc}</div>
+        <div class="menu-item-price">₹${item.price}</div>
+      </div>
+      <button class="btn-order" onclick="openOrderModal('${shopId}',${i})">Order</button>
+    </div>`;
+  });
+  showScreen('screen-menu');
+}
+
+function renderCafeteriaMenu(){
+  const grid=document.getElementById('cafeteriaMenuGrid');
+  grid.innerHTML='';
+  CAFETERIA_MENU.forEach((item,i)=>{
+    grid.innerHTML+=`
+    <div class="menu-item" style="animation-delay:${i*0.05}s">
+      <span class="menu-item-emoji">${item.emoji}</span>
+      <div class="menu-item-info">
+        <div class="menu-item-name">${item.name}</div>
+        <div class="menu-item-desc">${item.desc}</div>
+        <div class="menu-item-price">₹${item.price}</div>
+      </div>
+      <button class="btn-order" style="background:#7c3aed" onclick="openCafeOrderModal(${i})">Order</button>
+    </div>`;
+  });
+}
+
+// ═══════════════════════════════════
+//  ORDER MODALS
+// ═══════════════════════════════════
+function openOrderModal(shopId,itemIdx){
+  const item=MENUS[shopId].items[itemIdx];
+  currentOrder={type:'food-court',shopId,itemIdx,item,shop:MENUS[shopId].name};
+  document.getElementById('modalItemName').textContent=item.name;
+  document.getElementById('modalItemDesc').textContent=item.desc;
+  document.getElementById('modalItemPrice').textContent='₹'+item.price;
+  document.getElementById('modalItemShop').textContent=MENUS[shopId].name;
+  document.getElementById('itemModal').classList.add('open');
+}
+
+function openCafeOrderModal(itemIdx){
+  const item=CAFETERIA_MENU[itemIdx];
+  currentOrder={type:'cafeteria',itemIdx,item,shop:'🍽️ Cafeteria'};
+  document.getElementById('modalItemName').textContent=item.name;
+  document.getElementById('modalItemDesc').textContent=item.desc;
+  document.getElementById('modalItemPrice').textContent='₹'+item.price;
+  document.getElementById('modalItemShop').textContent='Central Cafeteria';
+  document.getElementById('itemModal').classList.add('open');
+}
+
+// ═══════════════════════════════════
+//  PAYMENT
+// ═══════════════════════════════════
+function proceedToPayment(){
+  closeModal();
+  const item=currentOrder.item;
+  document.getElementById('payItemName').textContent=item.name;
+  document.getElementById('payItemPrice').textContent='₹'+item.price;
+  document.getElementById('payTotal').textContent='₹'+item.price;
+  // Generate UPI QR
+  const upiStr=`upi://pay?pa=${UPI_ID}&pn=${UPI_NAME}&am=${item.price}&cu=INR&tn=${encodeURIComponent('JSPM RSCOE - '+item.name)}`;
+  const qrUrl=`https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(upiStr)}&bgcolor=ffffff&color=0f1b3d&margin=10`;
+  document.getElementById('payQRImg').src=qrUrl;
+  document.getElementById('payUPIId').textContent=UPI_ID;
+  showScreen('screen-payment');
+}
+
+function cancelPayment(){
+  if(currentArea==='cafeteria') showScreen('screen-cafeteria-menu');
+  else showScreen('screen-menu');
+}
+
+function confirmPayment(){
+  const code=generateCode();
+  const order={
+    id: Date.now(),
+    code,
+    type: currentOrder.type,
+    shopId: currentOrder.shopId||'cafeteria',
+    shopName: currentOrder.shop,
+    itemName: currentOrder.item.name,
+    itemEmoji: currentOrder.item.emoji,
+    itemPrice: currentOrder.item.price,
+    studentName: currentStudent.name,
+    studentPRN: currentStudent.prn,
+    status: 'pending',
+    time: timeNow(),
+    timestamp: Date.now()
+  };
+  addOrder(order);
+  // Show code screen
+  document.getElementById('displayCode').textContent=code;
+  document.getElementById('displayCode2').textContent=code;
+  document.getElementById('displayShop').textContent=currentOrder.shop;
+  document.getElementById('displayShopNote').textContent=currentOrder.shop;
+  showScreen('screen-order-code');
+  showToast('🎉 Order placed! Code: '+code);
+}
+
+function orderDone(){currentOrder=null;showScreen('screen-area')}
+
+// ═══════════════════════════════════
+//  SHOPKEEPER FLOW
+// ═══════════════════════════════════
+function showShopLogin(){showScreen('screen-shop-login')}
+function shopLogin(){
+  const pass=document.getElementById('shopPass').value;
+  if(pass!=='shop123'){showToast('❌ Wrong password. Use: shop123');return}
+  currentShop=document.getElementById('shopSelect').value;
+  const shopNames={'friendly-egg':'🥚 Friendly Egg','chaat':'🌶️ Chaat Center','juice':'🥤 Juice Center','paratha':'🫓 Paratha Center','nashta':'☕ Nashta Center'};
+  document.getElementById('shopDashName').textContent=shopNames[currentShop];
+  renderShopOrders();
+  showScreen('screen-shop-dashboard');
+  startOrderPoll();
+}
+function shopLogout(){clearInterval(orderPollInterval);showScreen('screen-landing')}
+
+let orderPollInterval=null;
+function startOrderPoll(){
+  orderPollInterval=setInterval(()=>{
+    if(document.getElementById('screen-shop-dashboard').classList.contains('active')) renderShopOrders();
+    if(document.getElementById('screen-cafe-dashboard').classList.contains('active')) renderCafeOrders();
+  },3000);
+}
+
+function getShopOrders(){
+  return getOrders().filter(o=>o.shopId===currentShop&&o.type==='food-court');
+}
+
+function renderShopOrders(){
+  const allOrders=getShopOrders();
+  const filtered=allOrders.filter(o=>currentShopTab==='pending'?o.status==='pending':currentShopTab==='preparing'?o.status==='preparing':o.status==='verified');
+  const pending=allOrders.filter(o=>o.status==='pending').length;
+  document.getElementById('shopOrderCount').textContent=allOrders.length;
+  document.getElementById('pendingCount').textContent=pending;
+  const list=document.getElementById('shopOrdersList');
+  if(!filtered.length){
+    list.innerHTML=`<div class="orders-empty"><div class="empty-icon">${currentShopTab==='pending'?'📭':currentShopTab==='preparing'?'👨‍🍳':'✅'}</div><p>No ${currentShopTab} orders</p></div>`;
+    return;
+  }
+  list.innerHTML='';
+  filtered.forEach(order=>{
+    list.innerHTML+=renderOrderCard(order,'shop');
+  });
+}
+
+function renderOrderCard(order,role){
+  const statusColor={pending:'#fef3c7 / #92400e',preparing:'#dbeafe / #1e40af',verified:'#d1fae5 / #065f46'};
+  const sc=order.status==='pending'?'pending':order.status==='preparing'?'preparing':'verified';
+  const actions=role==='shop'?`
+    ${order.status==='pending'?`<button onclick="updateOrderStatus('${order.id}','preparing','shop')" style="background:var(--navy);color:#fff;border:none;border-radius:8px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;font-weight:600">▶ Start Cooking</button>`:''}
+  `:order.status==='pending'?`<button onclick="updateOrderStatus('${order.id}','preparing','cafe')" style="background:#7c3aed;color:#fff;border:none;border-radius:8px;padding:8px 14px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;font-weight:600">▶ Start Cooking</button>`:'';
+  return `
+  <div class="order-card ${order.status==='pending'?'new':''}">
+    <div class="order-card-top">
+      <div>
+        <div class="order-item-name">${order.itemEmoji} ${order.itemName}</div>
+        <div class="order-student">👤 ${order.studentName} · ${order.studentPRN}</div>
+        <div class="order-time">🕐 ${order.time}</div>
+      </div>
+      <div style="display:flex;flex-direction:column;align-items:flex-end;gap:8px">
+        <span class="order-price-badge">₹${order.itemPrice}</span>
+        <span class="status-chip ${sc}">${sc==='pending'?'⏳ Pending':sc==='preparing'?'🔵 Cooking':'✅ Done'}</span>
+      </div>
+    </div>
+    <div class="order-code-row">
+      <span class="order-code-label">Code:</span>
+      <span class="order-code-val">${order.code}</span>
+      ${actions}
+    </div>
+  </div>`;
+}
+
+function updateOrderStatus(orderId,newStatus,type){
+  const orders=getOrders();
+  const idx=orders.findIndex(o=>o.id==orderId);
+  if(idx>-1){orders[idx].status=newStatus;saveOrders(orders)}
+  if(type==='shop') renderShopOrders();
+  else renderCafeOrders();
+}
+
+function switchShopTab(tab,el){
+  currentShopTab=tab;
+  document.querySelectorAll('#screen-shop-dashboard .tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderShopOrders();
+}
+
+function verifyCode(type){
+  const inputId=type==='shop'?'verifyInput':'cafeVerifyInput';
+  const code=document.getElementById(inputId).value.trim().toUpperCase();
+  if(!code||code.length!==4){showToast('⚠️ Enter 4-digit code');return}
+  const orders=getOrders();
+  const filter=type==='shop'?o=>o.shopId===currentShop&&o.type==='food-court':o=>o.type==='cafeteria';
+  const idx=orders.findIndex(o=>o.code===code&&filter(o)&&o.status!=='verified');
+  if(idx===-1){showToast('❌ Invalid code or already used');return}
+  orders[idx].status='verified';
+  saveOrders(orders);
+  document.getElementById(inputId).value='';
+  // Show verified popup
+  const pop=document.getElementById('verifiedPop');
+  document.getElementById('verifiedPopDetail').textContent=`${orders[idx].itemEmoji} ${orders[idx].itemName} for ${orders[idx].studentName}`;
+  pop.classList.add('show');
+  if(type==='shop') renderShopOrders();
+  else renderCafeOrders();
+  setTimeout(()=>{pop.classList.remove('show');},3000);
+  showToast('✅ Code verified! Give food to student.');
+}
+
+// ═══════════════════════════════════
+//  CAFETERIA FLOW
+// ═══════════════════════════════════
+function showCafeLogin(){showScreen('screen-cafe-login')}
+function cafeLogin(){
+  const pass=document.getElementById('cafePass').value;
+  if(pass!=='cafe123'){showToast('❌ Wrong password. Use: cafe123');return}
+  renderCafeOrders();
+  showScreen('screen-cafe-dashboard');
+  startOrderPoll();
+}
+function cafeLogout(){clearInterval(orderPollInterval);showScreen('screen-landing')}
+
+function getCafeOrders(){return getOrders().filter(o=>o.type==='cafeteria')}
+
+function renderCafeOrders(){
+  const allOrders=getCafeOrders();
+  const filtered=allOrders.filter(o=>currentCafeTab==='pending'?o.status==='pending':currentCafeTab==='preparing'?o.status==='preparing':o.status==='verified');
+  const pending=allOrders.filter(o=>o.status==='pending').length;
+  document.getElementById('cafeOrderCount').textContent=allOrders.length;
+  document.getElementById('cafePendingCount').textContent=pending;
+  const list=document.getElementById('cafeOrdersList');
+  if(!filtered.length){
+    list.innerHTML=`<div class="orders-empty"><div class="empty-icon">${currentCafeTab==='pending'?'📭':currentCafeTab==='preparing'?'🍳':'✅'}</div><p>No ${currentCafeTab} orders</p></div>`;
+    return;
+  }
+  list.innerHTML='';
+  filtered.forEach(order=>{list.innerHTML+=renderOrderCard(order,'cafe');});
+}
+
+function switchCafeTab(tab,el){
+  currentCafeTab=tab;
+  document.querySelectorAll('#screen-cafe-dashboard .tab-btn').forEach(b=>b.classList.remove('active'));
+  el.classList.add('active');
+  renderCafeOrders();
+}
+
+// Close verified pop on tap
+document.getElementById('verifiedPop').addEventListener('click',()=>{
+  document.getElementById('verifiedPop').classList.remove('show');
+});
+</script>
+</body>
+</html>
